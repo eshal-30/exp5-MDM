@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real-Time Weather App</title>
+  <style>
+    body {
+      background-color: lightblue;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    h2 {
+      color: darkblue;
+    }
+    #weather {
+      margin-top: 20px;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+    }
+    button {
+      background-color: yellow;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🌦️ Real-Time Weather Application</h2>
+  <p>Enter a city name to check the current weather:</p>
+  <input type="text" id="city" placeholder="Enter city name">
+  <button onclick="getWeather()">Get Weather</button>
+
+  <div id="weather"></div>
+
+  <script>
+    function getWeather() {
+      let city = document.getElementById("city").value.trim();
+      if (!city) {
+        document.getElementById("weather").innerHTML = "Please enter a city name.";
+        return;
+      }
+
+      let xhr = new XMLHttpRequest();
+
+      // Your API key inserted here
+      let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=044fec4dfc4759d693c9869689a6b5cf&units=metric`;
+
+      xhr.open("GET", url, true);
+
+      xhr.onload = function() {
+        if (this.status == 200) {
+          let data = JSON.parse(this.responseText);
+          document.getElementById("weather").innerHTML = `
+            <h3>Weather in ${data.name}</h3>
+            <p><b>Temperature:</b> ${data.main.temp} °C</p>
+            <p><b>Humidity:</b> ${data.main.humidity}%</p>
+            <p><b>Condition:</b> ${data.weather[0].description}</p>
+          `;
+        } else {
+          document.getElementById("weather").innerHTML = "City not found!";
+        }
+      };
+
+      xhr.onerror = function() {
+        document.getElementById("weather").innerHTML = "Error fetching data. Please check your internet.";
+      };
+
+      xhr.send();
+    }
+  </script>
+
+</body>
+</html>
